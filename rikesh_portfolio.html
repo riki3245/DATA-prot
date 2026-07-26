@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rikesh Sharma — AI Data Specialist, Tamil Language Annotation &amp; Evaluation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Noto+Serif+Tamil:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C2333;
+    --ink-soft:#333c4f;
+    --palm:#F1E9D3;
+    --palm-deep:#E4D6B0;
+    --paper:#FAF6EA;
+    --amber:#E0863A;
+    --green:#4F7E5B;
+    --coral:#B54A34;
+    --muted:#71684f;
+    --line: rgba(28,35,51,0.14);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--palm);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--amber); color:var(--paper);}
+
+  a{color:inherit;}
+
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.06em;
+    padding:2px 7px;
+    border-radius:4px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .tag-pass{ background:rgba(79,126,91,0.14); color:var(--green); border:1px solid rgba(79,126,91,0.35);}
+  .tag-flag{ background:rgba(224,134,58,0.16); color:var(--amber); border:1px solid rgba(224,134,58,0.4);}
+  .tag-lang{ background:rgba(181,74,52,0.12); color:var(--coral); border:1px solid rgba(181,74,52,0.32);}
+
+  /* NAV */
+  nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 6vw;
+    background:rgba(241,233,211,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{
+    font-family:'Fraunces', serif; font-weight:600; font-size:1.05rem; letter-spacing:0.01em;
+  }
+  .brand span{color:var(--coral);}
+  .navlinks{display:flex; gap:28px; font-size:0.86rem; font-weight:500;}
+  .navlinks a{text-decoration:none; color:var(--ink-soft); position:relative;}
+  .navlinks a:hover{color:var(--coral);}
+  .navlinks a:focus-visible, a:focus-visible{outline:2px solid var(--coral); outline-offset:3px; border-radius:2px;}
+
+  @media(max-width:720px){ .navlinks{display:none;} }
+
+  /* HERO */
+  header.hero{
+    padding:9vh 6vw 8vh;
+    max-width:1100px; margin:0 auto;
+    display:grid; grid-template-columns:1.15fr 0.85fr; gap:48px; align-items:center;
+  }
+  @media(max-width:900px){ header.hero{grid-template-columns:1fr; padding-top:6vh;} }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:0.74rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:18px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:""; width:22px; height:1px; background:var(--muted); display:inline-block;}
+
+  h1.name{
+    font-family:'Fraunces', serif; font-weight:600; font-size:clamp(2.4rem, 5vw, 3.6rem);
+    line-height:1.03; margin:0 0 10px; letter-spacing:-0.01em;
+  }
+  .tamil-word{ font-family:'Noto Serif Tamil', serif; color:var(--coral); font-weight:700;}
+
+  .role-line{
+    font-size:1.12rem; color:var(--ink-soft); margin:0 0 26px; max-width:46ch; line-height:1.5;
+  }
+  .role-line strong{color:var(--ink); font-weight:600;}
+
+  .cta-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-size:0.86rem; font-weight:600; padding:11px 20px; border-radius:8px;
+    text-decoration:none; border:1px solid var(--ink);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-solid{background:var(--ink); color:var(--palm);}
+  .btn-solid:hover{background:var(--coral); border-color:var(--coral);}
+  .btn-ghost{background:transparent; color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--coral); color:var(--coral);}
+
+  /* ANNOTATION DEMO - signature element */
+  .anno-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:14px;
+    padding:28px 26px 24px; box-shadow:0 18px 40px -22px rgba(28,35,51,0.35);
+  }
+  .anno-head{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;
+  }
+  .anno-title{font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color:var(--muted); letter-spacing:0.06em;}
+  .anno-dots{display:flex; gap:5px;}
+  .anno-dots span{width:7px; height:7px; border-radius:50%; background:var(--line);}
+
+  #anno-text{
+    font-family:'Fraunces', serif; font-size:1.28rem; line-height:2.35; min-height:130px;
+  }
+  .tok{position:relative; padding:1px 2px; border-radius:3px; transition:background 0.4s ease;}
+  .tok .lbl{
+    position:absolute; top:-19px; left:0; font-family:'IBM Plex Mono',monospace;
+    font-size:0.6rem; font-weight:600; letter-spacing:0.04em; opacity:0; transform:translateY(3px);
+    transition:opacity 0.35s ease, transform 0.35s ease; white-space:nowrap;
+  }
+  .tok.show .lbl{opacity:1; transform:translateY(0);}
+  .tok.mark-pass{background:rgba(79,126,91,0.16);}
+  .tok.mark-pass .lbl{color:var(--green);}
+  .tok.mark-flag{background:rgba(224,134,58,0.2);}
+  .tok.mark-flag .lbl{color:var(--amber);}
+  .tok.mark-ent{background:rgba(181,74,52,0.14);}
+  .tok.mark-ent .lbl{color:var(--coral);}
+
+  .anno-foot{
+    display:flex; justify-content:space-between; margin-top:18px; padding-top:14px;
+    border-top:1px dashed var(--line); font-family:'IBM Plex Mono',monospace; font-size:0.68rem; color:var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .tok, .tok .lbl { transition:none !important; }
+  }
+
+  /* SECTIONS */
+  section{ max-width:1100px; margin:0 auto; padding:6vh 6vw; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:34px; }
+  .section-num{ font-family:'IBM Plex Mono',monospace; font-size:0.78rem; color:var(--coral); }
+  h2{ font-family:'Fraunces', serif; font-weight:600; font-size:1.7rem; margin:0; }
+  .section-rule{ flex:1; height:1px; background:var(--line); }
+
+  /* PROFILE + LANGUAGES */
+  .profile-grid{ display:grid; grid-template-columns:1.4fr 1fr; gap:50px; }
+  @media(max-width:800px){ .profile-grid{grid-template-columns:1fr;} }
+  .profile-text{ font-size:1.02rem; line-height:1.75; color:var(--ink-soft); }
+
+  .lang-card{ background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:14px;}
+  .lang-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .lang-name{ font-weight:600; font-size:0.98rem; }
+  .lang-name.ta{ font-family:'Noto Serif Tamil', serif; }
+  .lang-level{ font-family:'IBM Plex Mono',monospace; font-size:0.68rem; color:var(--muted);}
+  .meter{ height:6px; border-radius:3px; background:var(--palm-deep); overflow:hidden;}
+  .meter i{ display:block; height:100%; background:var(--coral); border-radius:3px;}
+
+  /* SKILLS */
+  .skill-group{ margin-bottom:22px; }
+  .skill-group h4{
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--muted); margin:0 0 12px; font-weight:600;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:9px; }
+  .chip{
+    background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:7px 14px;
+    font-size:0.84rem; font-weight:500;
+  }
+
+  /* EXPERIENCE - QA log style */
+  .log-item{
+    display:grid; grid-template-columns:150px 1fr; gap:24px; padding:22px 0; border-top:1px solid var(--line);
+  }
+  .log-item:last-child{border-bottom:1px solid var(--line);}
+  @media(max-width:700px){ .log-item{grid-template-columns:1fr; gap:8px;} }
+  .log-date{ font-family:'IBM Plex Mono',monospace; font-size:0.76rem; color:var(--muted); padding-top:2px;}
+  .log-role{ font-family:'Fraunces', serif; font-weight:600; font-size:1.12rem; margin:0 0 4px;}
+  .log-org{ color:var(--coral); font-weight:600; font-size:0.92rem;}
+  .log-tags{ margin:8px 0 12px; display:flex; gap:8px; flex-wrap:wrap;}
+  .log-body{ margin:0; padding-left:18px; color:var(--ink-soft); line-height:1.65; font-size:0.94rem;}
+  .log-body li{ margin-bottom:6px; }
+
+  /* PROJECTS */
+  .proj-grid{ display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+  @media(max-width:800px){ .proj-grid{grid-template-columns:1fr;} }
+  .proj-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:26px;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .proj-name{ font-family:'Fraunces', serif; font-weight:600; font-size:1.14rem; }
+  .proj-stack{ font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--muted); }
+  .proj-body{ margin:0; padding-left:18px; color:var(--ink-soft); font-size:0.9rem; line-height:1.6; }
+  .proj-body li{ margin-bottom:7px; }
+  .proj-link{ font-size:0.82rem; font-weight:600; color:var(--coral); text-decoration:none; margin-top:auto;}
+  .proj-link:hover{ text-decoration:underline; }
+
+  /* EDU/CERTS */
+  .edu-grid{ display:grid; grid-template-columns:1fr 1fr; gap:30px;}
+  @media(max-width:800px){ .edu-grid{grid-template-columns:1fr;} }
+  .cert-item{ display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line); font-size:0.92rem;}
+  .cert-item span:last-child{ color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:0.74rem;}
+
+  /* FOOTER */
+  footer{
+    background:var(--ink); color:var(--palm); padding:8vh 6vw 5vh; margin-top:4vh;
+  }
+  .foot-inner{ max-width:1100px; margin:0 auto; }
+  footer h2{ color:var(--palm); }
+  .foot-links{ display:flex; gap:26px; flex-wrap:wrap; margin-top:22px; font-size:0.94rem;}
+  .foot-links a{ text-decoration:none; border-bottom:1px solid rgba(241,233,211,0.35); padding-bottom:2px;}
+  .foot-links a:hover{ border-color:var(--amber); color:var(--amber); }
+  .foot-bottom{ margin-top:50px; font-size:0.72rem; color:rgba(241,233,211,0.5); font-family:'IBM Plex Mono',monospace;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">RIKESH <span>SHARMA</span></div>
+  <div class="navlinks">
+    <a href="#profile">Profile</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">Chennai, Tamil Nadu, India</div>
+    <h1 class="name">Rikesh Sharma</h1>
+    <p class="role-line">
+      <strong>AI Data Specialist</strong> — Tamil language data annotation and evaluation.
+      Native <span class="tamil-word">தமிழ்</span> speaker with hands-on QA experience across
+      50K+ row datasets and 87K+ image datasets, and advanced English (C1) for documentation and client work.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-solid" href="#contact">Get in touch</a>
+      <a class="btn btn-ghost" href="https://github.com/riki3245/" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/in/rikesh-sharma-dev/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </div>
+
+  <div class="anno-card">
+    <div class="anno-head">
+      <div class="anno-title">annotation_preview.ta-en</div>
+      <div class="anno-dots"><span></span><span></span><span></span></div>
+    </div>
+    <div id="anno-text"></div>
+    <div class="anno-foot">
+      <span id="anno-status">running consistency check…</span>
+      <span>2 langs · pairwise QA</span>
+    </div>
+  </div>
+</header>
+
+<section id="profile">
+  <div class="section-head"><span class="section-num">[01]</span><h2>Profile</h2><div class="section-rule"></div></div>
+  <div class="profile-grid">
+    <p class="profile-text">
+      Native Tamil speaker and B.Sc. Computer Science (AI &amp; ML) graduate from Vels University, Chennai,
+      with hands-on experience in data cleaning, validation, and quality assurance across large datasets.
+      Comfortable with structured annotation, labeling, and evaluation workflows carried over from prior
+      ML data pipeline and QA work. Detail-oriented documentation habits and a flexible remote/freelance
+      work style suited to part-time, self-directed schedules.
+    </p>
+    <div>
+      <div class="lang-card">
+        <div class="lang-top">
+          <span class="lang-name ta">தமிழ் — Tamil</span>
+          <span class="lang-level">NATIVE</span>
+        </div>
+        <div class="meter"><i style="width:100%"></i></div>
+      </div>
+      <div class="lang-card">
+        <div class="lang-top">
+          <span class="lang-name">English</span>
+          <span class="lang-level">C1 · PROFESSIONAL</span>
+        </div>
+        <div class="meter"><i style="width:88%"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-head"><span class="section-num">[02]</span><h2>Skills</h2><div class="section-rule"></div></div>
+
+  <div class="skill-group">
+    <h4>Data Annotation &amp; QA</h4>
+    <div class="chips">
+      <span class="chip">Data labeling &amp; tagging</span>
+      <span class="chip">Object / image class annotation</span>
+      <span class="chip">Data evaluation</span>
+      <span class="chip">Pairwise comparison</span>
+      <span class="chip">Consistency checks</span>
+      <span class="chip">Data cleaning &amp; validation</span>
+    </div>
+  </div>
+  <div class="skill-group">
+    <h4>Data Handling</h4>
+    <div class="chips">
+      <span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">SQL</span>
+      <span class="chip">Structured / unstructured preprocessing</span><span class="chip">Dataset organization</span>
+    </div>
+  </div>
+  <div class="skill-group">
+    <h4>ML / AI Exposure</h4>
+    <div class="chips">
+      <span class="chip">Supervised image classification</span>
+      <span class="chip">LLM / GenAI workflows</span>
+      <span class="chip">Prompt engineering</span>
+      <span class="chip">Data-in-the-loop model evaluation</span>
+    </div>
+  </div>
+  <div class="skill-group">
+    <h4>Tools &amp; Practices</h4>
+    <div class="chips">
+      <span class="chip">Excel / Power BI</span><span class="chip">Git / GitHub</span><span class="chip">Jupyter</span>
+      <span class="chip">Google Workspace</span><span class="chip">Docker</span>
+      <span class="chip">Agile / Scrum sprints</span><span class="chip">QA documentation</span>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="section-head"><span class="section-num">[03]</span><h2>Experience</h2><div class="section-rule"></div></div>
+
+  <div class="log-item">
+    <div class="log-date">Apr 2026 – May 2026</div>
+    <div>
+      <div class="log-role">Data Analyst Intern</div>
+      <div class="log-org">Bluestocks, Chennai</div>
+      <div class="log-tags"><span class="tag tag-pass">40% faster review</span><span class="tag tag-pass">100% sprint delivery</span></div>
+      <ul class="log-body">
+        <li>Cleaned, validated, and annotated 50K+ row datasets for accuracy and consistency, cutting manual preprocessing and review time by 40%.</li>
+        <li>Applied structured evaluation criteria to flag and correct data quality issues feeding 3 Power BI dashboards used for weekly stakeholder decisions across 8+ KPIs.</li>
+        <li>Documented data-cleaning, validation, and QA logic to ensure repeatable, consistent outputs — the same rigor required for annotation guideline compliance.</li>
+        <li>Delivered 100% of sprint commitments across a 6-week Agile/Scrum cycle with zero missed deadlines, collaborating within a distributed project team.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="log-item">
+    <div class="log-date">Jun 2026</div>
+    <div>
+      <div class="log-role">GenAI &amp; Data Analytics Simulation</div>
+      <div class="log-org">Tata Group × Forage</div>
+      <div class="log-tags"><span class="tag tag-flag">LLM output review</span></div>
+      <ul class="log-body">
+        <li>Completed an industry-led simulation covering GenAI-powered data analytics, prompt engineering, and LLM output evaluation in enterprise workflows — direct exposure to assessing AI-generated content quality.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-head"><span class="section-num">[04]</span><h2>Data-Labeling-Adjacent Projects</h2><div class="section-rule"></div></div>
+  <div class="proj-grid">
+    <div class="proj-card">
+      <div>
+        <div class="proj-name">ETL &amp; ML Data Pipeline — Plant Disease Detection</div>
+        <div class="proj-stack">Python · TensorFlow · Keras · Pandas · NumPy · Flask</div>
+      </div>
+      <ul class="proj-body">
+        <li>Curated, cleaned, and class-labeled an 87K+ image dataset across 38 categories — directly comparable to object tagging and content-labeling workflows.</li>
+        <li>Ran systematic evaluation of preprocessing and model outputs to catch mislabeled or low-quality samples, improving downstream classification accuracy to 92%+.</li>
+      </ul>
+      <a class="proj-link" href="https://github.com/riki3245/Plant-Disease-Detection" target="_blank" rel="noopener">View repository ↗</a>
+    </div>
+
+    <div class="proj-card">
+      <div>
+        <div class="proj-name">AI-First CRM — LLM Output Validation</div>
+        <div class="proj-stack">Python · FastAPI · LangGraph · Naukri Technical Assignment</div>
+      </div>
+      <ul class="proj-body">
+        <li>Built structured validation checks on LLM-extracted fields before persistence, rejecting or flagging malformed AI-generated outputs — a comparison and quality-evaluation task similar to reviewing AI-generated content for accuracy.</li>
+        <li>Gated a 5-tool LangGraph workflow behind confirmation-diff review steps to catch inconsistent AI outputs before they reached production data.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="section-head"><span class="section-num">[05]</span><h2>Education &amp; Certifications</h2><div class="section-rule"></div></div>
+  <div class="edu-grid">
+    <div>
+      <div class="log-role">B.Sc. Computer Science (AI &amp; ML)</div>
+      <div class="log-org">Vels University, Chennai</div>
+      <div style="margin-top:8px; color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:0.78rem;">CGPA 7.2 / 10 · Graduated May 2026</div>
+    </div>
+    <div>
+      <div class="cert-item"><span>Data Analysis &amp; Power BI — AISECT</span><span>Mar 2026</span></div>
+      <div class="cert-item"><span>Python Programming Certification — Inspire Softech</span><span>—</span></div>
+      <div class="cert-item"><span>GenAI &amp; Data Analytics Simulation — Tata Group × Forage</span><span>Jun 2026</span></div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="foot-inner">
+    <div class="section-head" style="margin-bottom:14px;"><span class="section-num" style="color:var(--amber);">[06]</span><h2>Contact</h2></div>
+    <p style="max-width:48ch; color:rgba(241,233,211,0.75); line-height:1.6;">
+      Open to remote and part-time work in Tamil language data annotation, evaluation, and QA workflows.
+    </p>
+    <div class="foot-links">
+      <a href="mailto:rikesh.sharma.cs@gmail.com">rikesh.sharma.cs@gmail.com</a>
+      <a href="tel:+916380468065">+91 63804 68065</a>
+      <a href="https://www.linkedin.com/in/rikesh-sharma-dev/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/riki3245/" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="foot-bottom">Chennai, Tamil Nadu, India — updated 2026</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const el = document.getElementById('anno-text');
+  const status = document.getElementById('anno-status');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const sentences = [
+    {
+      words: [
+        {w:"The", tag:null},
+        {w:"dataset", tag:"ent", label:"ENTITY"},
+        {w:"has", tag:null},
+        {w:"87,000", tag:"pass", label:"VERIFIED"},
+        {w:"labeled", tag:null},
+        {w:"images", tag:"ent", label:"ENTITY"},
+        {w:"across", tag:null},
+        {w:"38", tag:"pass", label:"VERIFIED"},
+        {w:"categories.", tag:null},
+      ],
+      status: "consistency check passed — 0 mismatches"
+    },
+    {
+      words: [
+        {w:"இந்த", tag:"ent", label:"TA"},
+        {w:"வாக்கியம்", tag:"pass", label:"VERIFIED"},
+        {w:"சரியாக", tag:null},
+        {w:"மொழிபெயர்க்கப்பட்டது", tag:"flag", label:"REVIEW"},
+        {w:"என", tag:null},
+        {w:"உறுதி", tag:null},
+        {w:"செய்யவும்.", tag:null},
+      ],
+      status: "1 span flagged for human review"
+    }
+  ];
+
+  let sIdx = 0;
+
+  function render(sentence){
+    el.innerHTML = "";
+    status.textContent = "running consistency check…";
+    sentence.words.forEach((token, i) => {
+      const span = document.createElement("span");
+      span.className = "tok" + (token.tag ? " mark-" + token.tag : "");
+      span.textContent = token.w + " ";
+      if(token.tag){
+        const lbl = document.createElement("span");
+        lbl.className = "lbl";
+        lbl.textContent = token.label;
+        span.appendChild(lbl);
+      }
+      el.appendChild(span);
+    });
+
+    if(reduced){
+      [...el.querySelectorAll(".tok")].forEach(t => t.classList.add("show"));
+      status.textContent = sentence.status;
+      return;
+    }
+
+    const toks = [...el.querySelectorAll(".tok")];
+    toks.forEach((t, i) => {
+      setTimeout(() => t.classList.add("show"), 220 * i + 200);
+    });
+    setTimeout(() => { status.textContent = sentence.status; }, 220 * toks.length + 300);
+  }
+
+  function cycle(){
+    render(sentences[sIdx]);
+    sIdx = (sIdx + 1) % sentences.length;
+  }
+
+  cycle();
+  if(!reduced){
+    setInterval(cycle, 6200);
+  }
+})();
+</script>
+
+</body>
+</html>
